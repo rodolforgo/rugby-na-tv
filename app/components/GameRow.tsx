@@ -54,12 +54,12 @@ export default function GameRow({ game, isLoggedIn, userId, isAdmin, onVote, onV
         ) : (
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <TeamLogo name={game.homeTeamName} logo={game.homeTeamLogo} size="sm" />
-            <span className="font-semibold text-[15px] tracking-tight truncate min-w-0 shrink">{game.homeTeamName}</span>
+            <span className="font-semibold text-[13px] sm:text-[15px] tracking-tight truncate min-w-0 shrink">{game.homeTeamName}</span>
             {game.scoresHome !== null && <span className="font-bold tabular-nums shrink-0">{game.scoresHome}</span>}
             <span className="text-base-content/25 text-sm px-0.5 shrink-0">&times;</span>
             {game.scoresAway !== null && <span className="font-bold tabular-nums shrink-0">{game.scoresAway}</span>}
             <TeamLogo name={game.awayTeamName} logo={game.awayTeamLogo} size="sm" />
-            <span className="font-semibold text-[15px] tracking-tight truncate min-w-0 shrink">{game.awayTeamName}</span>
+            <span className="font-semibold text-[13px] sm:text-[15px] tracking-tight truncate min-w-0 shrink">{game.awayTeamName}</span>
             {isCommunityGame && <span className="badge badge-warning badge-xs shrink-0">Comunidade</span>}
           </div>
         )}
@@ -99,7 +99,8 @@ export default function GameRow({ game, isLoggedIn, userId, isAdmin, onVote, onV
               disabled={isPending}
               className="text-[11px] tracking-[0.06em] uppercase font-bold text-secondary border border-[#DCE6FF] rounded-full px-4 py-2 hover:border-primary hover:text-primary hover:bg-[#F6F9FF] transition-colors whitespace-nowrap"
             >
-              + Indicar transmissão
+              <span className="sm:hidden">Indicar</span>
+              <span className="hidden sm:inline">+ Indicar transmissão</span>
             </button>
           )}
         </div>
