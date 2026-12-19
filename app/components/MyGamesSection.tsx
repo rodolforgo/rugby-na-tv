@@ -28,7 +28,7 @@ export default function MyGamesSection({ games }: Props) {
       {games.map((game) => (
         <div key={game.id} className="flex items-center justify-between gap-4 border border-base-300 rounded-lg px-4 py-3 bg-base-100">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-sm font-medium text-base-content truncate">
+            <span className="text-sm font-medium text-base-content leading-snug">
               {game.homeTeamName} × {game.awayTeamName}
             </span>
             <span className="text-xs text-base-content/50">
