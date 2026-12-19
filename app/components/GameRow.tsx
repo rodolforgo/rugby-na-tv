@@ -58,7 +58,7 @@ export default function GameRow({ game, userId, isAdmin, onVote, onVoteSettled }
           {game.channels.map((channel) => (
             <span
               key={channel.id}
-              className="text-[11.5px] font-bold tracking-[0.02em] text-secondary bg-[#EEF3FF] border border-[#DCE6FF] rounded px-2.5 py-1 md:py-1.5"
+              className="text-[11.5px] font-bold tracking-[0.02em] text-secondary bg-[#EEF3FF] border border-[#DCE6FF] rounded px-2.5 py-1 lg:py-1.5"
             >
               {channel.name}
             </span>
@@ -75,10 +75,10 @@ export default function GameRow({ game, userId, isAdmin, onVote, onVoteSettled }
           type="button"
           onClick={openModal}
           disabled={isPending}
-          className="text-[11px] tracking-[0.06em] uppercase font-bold text-secondary border border-[#DCE6FF] rounded-full px-3 py-1.5 md:px-4 md:py-2 hover:border-primary hover:text-primary hover:bg-[#F6F9FF] transition-colors whitespace-nowrap cursor-pointer"
+          className="text-[11px] tracking-[0.06em] uppercase font-bold text-secondary border border-[#DCE6FF] rounded-full px-3 py-1.5 lg:px-4 lg:py-2 hover:border-primary hover:text-primary hover:bg-[#F6F9FF] transition-colors whitespace-nowrap cursor-pointer"
         >
-          <span className="md:hidden">+ Indicar</span>
-          <span className="hidden md:inline">+ Indicar transmissão</span>
+          <span className="lg:hidden">+ Indicar</span>
+          <span className="hidden lg:inline">+ Indicar transmissão</span>
         </button>
       )}
     </>
@@ -86,7 +86,7 @@ export default function GameRow({ game, userId, isAdmin, onVote, onVoteSettled }
 
   return (
     <>
-      <div className="flex md:hidden flex-col gap-3 py-4 px-1 border-b border-base-300">
+      <div className="flex lg:hidden flex-col gap-3 py-4 px-1 border-b border-base-300">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold text-secondary tabular-nums">{formattedTime}</span>
@@ -105,7 +105,7 @@ export default function GameRow({ game, userId, isAdmin, onVote, onVoteSettled }
         )}
       </div>
 
-      <div className="hidden md:flex items-center gap-5 py-[18px] px-1 border-b border-base-300">
+      <div className="hidden lg:flex items-center gap-5 py-[18px] px-1 border-b border-base-300">
         <span className="w-[54px] shrink-0 text-sm font-bold text-secondary tabular-nums">{formattedTime}</span>
 
         {isEventGame ? (
@@ -115,12 +115,12 @@ export default function GameRow({ game, userId, isAdmin, onVote, onVoteSettled }
         ) : (
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <TeamLogo name={game.homeTeamName} logo={game.homeTeamLogo} size="sm" />
-            <span className="font-semibold text-[15px] tracking-tight truncate min-w-0 shrink">{game.homeTeamName}</span>
+            <span className="font-semibold text-[15px] leading-snug tracking-tight">{game.homeTeamName}</span>
             {game.scoresHome !== null && <span className="font-bold tabular-nums shrink-0">{game.scoresHome}</span>}
             <span className="text-base-content/25 text-sm px-0.5 shrink-0">&times;</span>
             {game.scoresAway !== null && <span className="font-bold tabular-nums shrink-0">{game.scoresAway}</span>}
             <TeamLogo name={game.awayTeamName} logo={game.awayTeamLogo} size="sm" />
-            <span className="font-semibold text-[15px] tracking-tight truncate min-w-0 shrink">{game.awayTeamName}</span>
+            <span className="font-semibold text-[15px] leading-snug tracking-tight">{game.awayTeamName}</span>
             {isCommunityGame && <span className="badge badge-warning badge-xs shrink-0">Comunidade</span>}
           </div>
         )}
