@@ -336,6 +336,12 @@ describe("games.compareBroadcasts()", () => {
   });
 });
 
+function futureDate(offsetDays = 10): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + offsetDays);
+  return date.toISOString().slice(0, 10);
+}
+
 describe("games.createUserGame()", () => {
   beforeEach(async () => {
     await cleanDb();
@@ -344,12 +350,13 @@ describe("games.createUserGame()", () => {
 
   test("Cria jogo com os dados fornecidos e retorna o jogo criado", async () => {
     const user = await createTestUser();
+    const targetDate = futureDate(10);
 
     const game = await games.createUserGame(user.id, {
       homeTeamName: "Time A",
       awayTeamName: "Time B",
       leagueName: "Liga Teste",
-      date: "2026-07-10",
+      date: targetDate,
       time: "15:00",
       channelName: "Canal Teste",
     });
@@ -358,7 +365,7 @@ describe("games.createUserGame()", () => {
     expect(game.awayTeamName).toBe("Time B");
     expect(game.leagueName).toBe("Liga Teste");
     expect(game.createdByUserId).toBe(user.id);
-    expect(game.date).toEqual(new Date("2026-07-10T18:00:00Z"));
+    expect(game.date).toEqual(new Date(`${targetDate}T18:00:00Z`));
   });
 
   test("Canal criado é vinculado ao jogo com voteable false", async () => {
@@ -368,7 +375,7 @@ describe("games.createUserGame()", () => {
       homeTeamName: "Time A",
       awayTeamName: "Time B",
       leagueName: "Liga Teste",
-      date: "2026-07-10",
+      date: futureDate(10),
       time: "15:00",
       channelName: "Canal Exclusivo",
     });
@@ -387,7 +394,7 @@ describe("games.createUserGame()", () => {
         homeTeamName: "Time A",
         awayTeamName: "Time B",
         leagueName: "Liga",
-        date: "2026-07-10",
+        date: futureDate(10),
         time: "15:00",
         channelName: "Canal",
       }),
@@ -408,7 +415,7 @@ describe("games.deleteUserGame()", () => {
       homeTeamName: "Time A",
       awayTeamName: "Time B",
       leagueName: "Liga",
-      date: "2026-07-10",
+      date: futureDate(10),
       time: "15:00",
       channelName: "Canal",
     });
@@ -428,7 +435,7 @@ describe("games.deleteUserGame()", () => {
       homeTeamName: "Time A",
       awayTeamName: "Time B",
       leagueName: "Liga",
-      date: "2026-07-10",
+      date: futureDate(10),
       time: "15:00",
       channelName: "Canal",
     });
@@ -447,7 +454,7 @@ describe("games.deleteUserGame()", () => {
       homeTeamName: "Time A",
       awayTeamName: "Time B",
       leagueName: "Liga",
-      date: "2026-07-10",
+      date: futureDate(10),
       time: "15:00",
       channelName: "Canal",
     });
@@ -486,7 +493,7 @@ describe("games.listByUser()", () => {
       homeTeamName: "Time A",
       awayTeamName: "Time B",
       leagueName: "Liga",
-      date: "2026-07-10",
+      date: futureDate(10),
       time: "15:00",
       channelName: "Canal A",
     });
@@ -495,7 +502,7 @@ describe("games.listByUser()", () => {
       homeTeamName: "Time C",
       awayTeamName: "Time D",
       leagueName: "Liga",
-      date: "2026-07-11",
+      date: futureDate(11),
       time: "16:00",
       channelName: "Canal B",
     });
@@ -520,7 +527,7 @@ describe("games.listByUser()", () => {
       homeTeamName: "Time A",
       awayTeamName: "Time B",
       leagueName: "Liga",
-      date: "2026-07-10",
+      date: futureDate(10),
       time: "15:00",
       channelName: "Meu Canal",
     });

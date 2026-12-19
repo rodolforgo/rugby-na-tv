@@ -1,15 +1,12 @@
 import { pgTable, uuid, varchar, timestamp, unique } from "drizzle-orm/pg-core";
-import { usersSchema } from "./users";
 import { gamesSchema } from "./games";
 import { channelsSchema } from "./channels";
 
-export const userGameChannelVotesSchema = pgTable(
-  "user_game_channel_votes",
+export const gameChannelVotesSchema = pgTable(
+  "game_channel_votes",
   {
     id: uuid().defaultRandom().primaryKey(),
-    userId: uuid()
-      .notNull()
-      .references(() => usersSchema.id, { onDelete: "cascade" }),
+    voterId: uuid().notNull(),
     gameId: uuid()
       .notNull()
       .references(() => gamesSchema.id, { onDelete: "cascade" }),
@@ -23,5 +20,5 @@ export const userGameChannelVotesSchema = pgTable(
       .notNull()
       .$onUpdate(() => new Date()),
   },
-  (t) => [unique().on(t.userId, t.gameId, t.channelId)],
+  (t) => [unique().on(t.voterId, t.gameId, t.channelId)],
 );
