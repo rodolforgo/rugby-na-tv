@@ -80,7 +80,6 @@ function matchesQuery(game: GameWithVotes, query: string): boolean {
 
 function GameList({
   games,
-  isLoggedIn,
   userId,
   isAdmin,
   localVotes,
@@ -88,7 +87,6 @@ function GameList({
   onVoteSettled,
 }: {
   games: GameWithVotes[];
-  isLoggedIn: boolean;
   userId?: string;
   isAdmin?: boolean;
   localVotes: LocalVotes;
@@ -112,7 +110,6 @@ function GameList({
               <GameRow
                 key={game.id}
                 game={merged}
-                isLoggedIn={isLoggedIn}
                 userId={userId}
                 isAdmin={isAdmin}
                 onVote={(channelId, voteType) => onVote(game.id, channelId, voteType)}
@@ -202,7 +199,6 @@ export default function GamesSection({ games, isLoggedIn, userId, isAdmin }: Pro
           <div className="border-t-2 border-base-content">
             <GameList
               games={withBroadcast}
-              isLoggedIn={isLoggedIn}
               userId={userId}
               isAdmin={isAdmin}
               localVotes={localVotes}
@@ -233,7 +229,6 @@ export default function GamesSection({ games, isLoggedIn, userId, isAdmin }: Pro
           <div className="border-t-2 border-base-content">
             <GameList
               games={tomorrowWithBroadcast}
-              isLoggedIn={isLoggedIn}
               userId={userId}
               isAdmin={isAdmin}
               localVotes={localVotes}
@@ -258,7 +253,6 @@ export default function GamesSection({ games, isLoggedIn, userId, isAdmin }: Pro
         {withoutBroadcast.length > 0 ? (
           <GameList
             games={withoutBroadcast}
-            isLoggedIn={isLoggedIn}
             userId={userId}
             isAdmin={isAdmin}
             localVotes={localVotes}

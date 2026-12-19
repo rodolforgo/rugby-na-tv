@@ -1,11 +1,11 @@
 import { db } from "@/infra/database";
-import { userGameChannelVotesSchema } from "@/infra/database/schema/userGameChannelVotes";
+import { gameChannelVotesSchema } from "@/infra/database/schema/gameChannelVotes";
 import { gamesSchema } from "@/infra/database/schema/games";
 import { channelsSchema } from "@/infra/database/schema/channels";
 import { ValidationError } from "@/infra/errors";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
-async function cast(userId: string, gameId: string, channelId: string, voteType: "upvote" | "downvote"): Promise<void> {
+async function cast(voterId: string, gameId: string, channelId: string, voteType: "upvote" | "downvote"): Promise<void> {
   const game = await db.query.gamesSchema.findFirst({ where: eq(gamesSchema.id, gameId) });
   if (!game) {
     throw new ValidationError("Jogo não encontrado.", { action: "Verifique o id informado." });
@@ -16,33 +16,33 @@ async function cast(userId: string, gameId: string, channelId: string, voteType:
     throw new ValidationError("Canal não encontrado.", { action: "Verifique o id informado." });
   }
 
-  const existing = await db.query.userGameChannelVotesSchema.findFirst({
+  const existing = await db.query.gameChannelVotesSchema.findFirst({
     where: and(
-      eq(userGameChannelVotesSchema.userId, userId),
-      eq(userGameChannelVotesSchema.gameId, gameId),
-      eq(userGameChannelVotesSchema.channelId, channelId),
+      eq(gameChannelVotesSchema.voterId, voterId),
+      eq(gameChannelVotesSchema.gameId, gameId),
+      eq(gameChannelVotesSchema.channelId, channelId),
     ),
   });
 
   if (existing) {
-    await db.delete(userGameChannelVotesSchema).where(eq(userGameChannelVotesSchema.id, existing.id));
+    await db.delete(gameChannelVotesSchema).where(eq(gameChannelVotesSchema.id, existing.id));
     if (existing.voteType !== voteType) {
-      await db.insert(userGameChannelVotesSchema).values({ userId, gameId, channelId, voteType });
+      await db.insert(gameChannelVotesSchema).values({ voterId, gameId, channelId, voteType });
     }
     return;
   }
 
-  await db.insert(userGameChannelVotesSchema).values({ userId, gameId, channelId, voteType });
+  await db.insert(gameChannelVotesSchema).values({ voterId, gameId, channelId, voteType });
 }
 
-async function remove(userId: string, gameId: string, channelId: string): Promise<void> {
+async function remove(voterId: string, gameId: string, channelId: string): Promise<void> {
   await db
-    .delete(userGameChannelVotesSchema)
+    .delete(gameChannelVotesSchema)
     .where(
       and(
-        eq(userGameChannelVotesSchema.userId, userId),
-        eq(userGameChannelVotesSchema.gameId, gameId),
-        eq(userGameChannelVotesSchema.channelId, channelId),
+        eq(gameChannelVotesSchema.voterId, voterId),
+        eq(gameChannelVotesSchema.gameId, gameId),
+        eq(gameChannelVotesSchema.channelId, channelId),
       ),
     );
 }
@@ -50,20 +50,20 @@ async function remove(userId: string, gameId: string, channelId: string): Promis
 async function getForGame(gameId: string): Promise<Array<{ channelId: string; upvoteCount: number; downvoteCount: number }>> {
   const rows = await db
     .select({
-      channelId: userGameChannelVotesSchema.channelId,
-      upvoteCount: sql<number>`count(case when ${userGameChannelVotesSchema.voteType} = 'upvote' then 1 end)::int`,
-      downvoteCount: sql<number>`count(case when ${userGameChannelVotesSchema.voteType} = 'downvote' then 1 end)::int`,
+      channelId: gameChannelVotesSchema.channelId,
+      upvoteCount: sql<number>`count(case when ${gameChannelVotesSchema.voteType} = 'upvote' then 1 end)::int`,
+      downvoteCount: sql<number>`count(case when ${gameChannelVotesSchema.voteType} = 'downvote' then 1 end)::int`,
     })
-    .from(userGameChannelVotesSchema)
-    .where(eq(userGameChannelVotesSchema.gameId, gameId))
-    .groupBy(userGameChannelVotesSchema.channelId);
+    .from(gameChannelVotesSchema)
+    .where(eq(gameChannelVotesSchema.gameId, gameId))
+    .groupBy(gameChannelVotesSchema.channelId);
 
   return rows;
 }
 
-async function getUserVotesForGame(userId: string, gameId: string): Promise<Record<string, "upvote" | "downvote">> {
-  const rows = await db.query.userGameChannelVotesSchema.findMany({
-    where: and(eq(userGameChannelVotesSchema.userId, userId), eq(userGameChannelVotesSchema.gameId, gameId)),
+async function getVoterVotesForGame(voterId: string, gameId: string): Promise<Record<string, "upvote" | "downvote">> {
+  const rows = await db.query.gameChannelVotesSchema.findMany({
+    where: and(eq(gameChannelVotesSchema.voterId, voterId), eq(gameChannelVotesSchema.gameId, gameId)),
   });
 
   return Object.fromEntries(rows.map((r) => [r.channelId, r.voteType as "upvote" | "downvote"]));
@@ -74,14 +74,14 @@ async function getForGames(gameIds: string[]): Promise<Record<string, Record<str
 
   const rows = await db
     .select({
-      gameId: userGameChannelVotesSchema.gameId,
-      channelId: userGameChannelVotesSchema.channelId,
-      upvoteCount: sql<number>`count(case when ${userGameChannelVotesSchema.voteType} = 'upvote' then 1 end)::int`,
-      downvoteCount: sql<number>`count(case when ${userGameChannelVotesSchema.voteType} = 'downvote' then 1 end)::int`,
+      gameId: gameChannelVotesSchema.gameId,
+      channelId: gameChannelVotesSchema.channelId,
+      upvoteCount: sql<number>`count(case when ${gameChannelVotesSchema.voteType} = 'upvote' then 1 end)::int`,
+      downvoteCount: sql<number>`count(case when ${gameChannelVotesSchema.voteType} = 'downvote' then 1 end)::int`,
     })
-    .from(userGameChannelVotesSchema)
-    .where(inArray(userGameChannelVotesSchema.gameId, gameIds))
-    .groupBy(userGameChannelVotesSchema.gameId, userGameChannelVotesSchema.channelId);
+    .from(gameChannelVotesSchema)
+    .where(inArray(gameChannelVotesSchema.gameId, gameIds))
+    .groupBy(gameChannelVotesSchema.gameId, gameChannelVotesSchema.channelId);
 
   const result: Record<string, Record<string, { upvoteCount: number; downvoteCount: number }>> = {};
   for (const row of rows) {
@@ -91,11 +91,11 @@ async function getForGames(gameIds: string[]): Promise<Record<string, Record<str
   return result;
 }
 
-async function getUserVotesForGames(userId: string, gameIds: string[]): Promise<Record<string, Record<string, "upvote" | "downvote">>> {
+async function getVoterVotesForGames(voterId: string, gameIds: string[]): Promise<Record<string, Record<string, "upvote" | "downvote">>> {
   if (gameIds.length === 0) return {};
 
-  const rows = await db.query.userGameChannelVotesSchema.findMany({
-    where: and(eq(userGameChannelVotesSchema.userId, userId), inArray(userGameChannelVotesSchema.gameId, gameIds)),
+  const rows = await db.query.gameChannelVotesSchema.findMany({
+    where: and(eq(gameChannelVotesSchema.voterId, voterId), inArray(gameChannelVotesSchema.gameId, gameIds)),
   });
 
   const result: Record<string, Record<string, "upvote" | "downvote">> = {};
@@ -106,6 +106,6 @@ async function getUserVotesForGames(userId: string, gameIds: string[]): Promise<
   return result;
 }
 
-const votes = { cast, remove, getForGame, getUserVotesForGame, getForGames, getUserVotesForGames };
+const votes = { cast, remove, getForGame, getVoterVotesForGame, getForGames, getVoterVotesForGames };
 
 export default votes;

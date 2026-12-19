@@ -445,13 +445,13 @@ async function getLastBroadcastLog() {
   });
 }
 
-async function listWithVotesForDisplay(userId?: string): Promise<GameWithVotes[]> {
+async function listWithVotesForDisplay(voterId?: string): Promise<GameWithVotes[]> {
   const [gamesList, allChannels] = await Promise.all([listForDisplay(), db.query.channelsSchema.findMany()]);
 
   const gameIds = gamesList.map((g) => g.id);
   const [voteCounts, userVoteMap] = await Promise.all([
     votes.getForGames(gameIds),
-    userId ? votes.getUserVotesForGames(userId, gameIds) : Promise.resolve({} as Record<string, Record<string, "upvote" | "downvote">>),
+    voterId ? votes.getVoterVotesForGames(voterId, gameIds) : Promise.resolve({} as Record<string, Record<string, "upvote" | "downvote">>),
   ]);
 
   return gamesList.map((game) => {

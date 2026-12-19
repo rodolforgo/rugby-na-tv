@@ -46,7 +46,7 @@ export async function setTokenExpires(email: string, expires: Date) {
 export async function createAuthenticatedUser(options?: { email?: string; password?: string }) {
   const user = await createTestUser(options);
   await verifyUserEmail(user.id);
-  await users.addFeatureToUser(user.id, "vote:games");
+  await users.addFeatureToUser(user.id, "create:user_game");
 
   const sessionResponse = await fetch("http://localhost:3000/api/v1/sessions", {
     method: "POST",

@@ -35,3 +35,5 @@ export const castVoteSchema = z.object({
 });
 
 export type CastVoteSchema = z.infer<typeof castVoteSchema>;
+
+export const voterIdSchema = z.string().uuid();

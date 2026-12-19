@@ -12,19 +12,17 @@ import { TrashIcon } from "@/app/shared/lib/icons";
 
 type Props = {
   game: GameWithVotes;
-  isLoggedIn: boolean;
   userId?: string;
   isAdmin?: boolean;
   onVote: (channelId: string, voteType: "upvote" | "downvote") => void;
   onVoteSettled: () => void;
 };
 
-export default function GameCard({ game, isLoggedIn, userId, isAdmin, onVote, onVoteSettled }: Props) {
+export default function GameCard({ game, userId, isAdmin, onVote, onVoteSettled }: Props) {
   const router = useRouter();
   const [showConfirm, setShowConfirm] = useState(false);
   const { vote, openModal, handleConfirm, isPending, dialogRef, selectedChannelId, setSelectedChannelId } = useGameVoting({
     game,
-    isLoggedIn,
     onVote,
     onVoteSettled,
   });

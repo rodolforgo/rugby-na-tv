@@ -8,8 +8,8 @@ import { channelsSchema } from "./channels";
 import { gameChannelsSchema } from "./gameChannels";
 import { syncLogsSchema } from "./syncLogs";
 import { broadcastLogsSchema } from "./broadcastLogs";
-import { gamesRelations, channelsRelations, gameChannelsRelations, userGameChannelVotesRelations } from "./relations";
-import { userGameChannelVotesSchema } from "./userGameChannelVotes";
+import { gamesRelations, channelsRelations, gameChannelsRelations, gameChannelVotesRelations } from "./relations";
+import { gameChannelVotesSchema } from "./gameChannelVotes";
 
 export const schema = {
   usersSchema,
@@ -22,9 +22,9 @@ export const schema = {
   gameChannelsSchema,
   syncLogsSchema,
   broadcastLogsSchema,
-  userGameChannelVotesSchema,
+  gameChannelVotesSchema,
   gamesRelations,
   channelsRelations,
   gameChannelsRelations,
-  userGameChannelVotesRelations,
+  gameChannelVotesRelations,
 };

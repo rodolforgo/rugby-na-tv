@@ -2,12 +2,17 @@ import { cookies } from "next/headers";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/infra/database";
 import { sessionSchema } from "@/infra/database/schema/sessions";
+import { voterIdSchema } from "@/domain/games/games.schema";
 import games from "@/models/games";
 import users from "@/models/users";
 import GamesSection from "./components/GamesSection";
 
 export default async function Home() {
-  const token = (await cookies()).get("session_token")?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get("session_token")?.value;
+  const parsedVoterId = voterIdSchema.safeParse(cookieStore.get("voter_id")?.value);
+  const voterId = parsedVoterId.success ? parsedVoterId.data : undefined;
+
   let userId: string | undefined;
 
   if (token) {
@@ -18,7 +23,7 @@ export default async function Home() {
   }
 
   const [allGames, canCreateGame, isAdmin] = await Promise.all([
-    games.listWithVotesForDisplay(userId),
+    games.listWithVotesForDisplay(voterId),
     userId ? users.hasFeature(userId, "create:user_game") : Promise.resolve(false),
     userId ? users.hasFeature(userId, "delete:any_user_game") : Promise.resolve(false),
   ]);

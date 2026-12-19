@@ -103,14 +103,14 @@ describe("GET /api/v1/users/verify-email", () => {
     expect(await users.hasFeature(user.id, "read:activation_token")).toBe(false);
   });
 
-  test("Com token válido concede feature vote:games após verificação do email", async () => {
+  test("Com token válido concede apenas feature create:user_game após verificação do email", async () => {
     const user = await createTestUser();
     const token = await createTestToken(user.email);
 
-    expect(await users.hasFeature(user.id, "vote:games")).toBe(false);
+    expect(await users.hasFeature(user.id, "create:user_game")).toBe(false);
 
     await fetch(`http://localhost:3000/api/v1/users/verify-email?token=${token}`);
 
-    expect(await users.hasFeature(user.id, "vote:games")).toBe(true);
+    expect(await users.getUserFeatures(user.id)).toEqual(["create:user_game"]);
   });
 });
